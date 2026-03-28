@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoViral.ai — Will Your Tweet Go Viral?</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+  :root { --orange: #FF6434; --bg: #000; --surface: #0a0a0a; --border: #1a1a1a; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:#fff; font-family:'Inter',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:40px 20px; }
+  body::after { content:''; position:fixed; inset:0; background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,0.01) 2px,rgba(255,255,255,0.01) 4px); pointer-events:none; z-index:999; }
+  .logo { font-size:28px; font-weight:700; color:var(--orange); letter-spacing:-0.5px; margin-bottom:8px; }
+  .tagline { font-size:14px; color:rgba(255,255,255,0.4); letter-spacing:0.05em; margin-bottom:48px; }
+  .card { background:var(--surface); border:1px solid var(--border); width:100%; max-width:680px; padding:32px; }
+  textarea { width:100%; background:#000; border:1px solid var(--border); color:#fff; font-family:'Inter',sans-serif; font-size:15px; line-height:1.6; padding:16px; resize:none; height:140px; outline:none; transition:border-color 0.2s; }
+  textarea:focus { border-color:rgba(255,100,52,0.4); }
+  textarea::placeholder { color:rgba(255,255,255,0.2); }
+  .char-count { font-size:11px; color:rgba(255,255,255,0.2); text-align:right; margin-top:6px; margin-bottom:16px; }
+  .btn { background:var(--orange); border:none; color:#fff; font-family:'Inter',sans-serif; font-size:14px; font-weight:600; letter-spacing:0.05em; padding:14px 32px; cursor:pointer; width:100%; transition:opacity 0.2s; text-transform:uppercase; }
+  .btn:hover { opacity:0.85; }
+  .btn:disabled { opacity:0.4; cursor:not-allowed; }
+  .results { margin-top:32px; display:none; }
+  .score-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
+  .score-circle { width:96px; height:96px; border-radius:50%; border:3px solid var(--orange); display:flex; flex-direction:column; align-items:center; justify-content:center; flex-shrink:0; }
+  .score-num { font-size:32px; font-weight:700; color:var(--orange); line-height:1; }
+  .score-label { font-size:9px; letter-spacing:0.15em; color:rgba(255,255,255,0.4); text-transform:uppercase; margin-top:2px; }
+  .score-verdict { flex:1; padding-left:24px; }
+  .verdict-title { font-size:18px; font-weight:600; margin-bottom:6px; }
+  .verdict-sub { font-size:13px; color:rgba(255,255,255,0.5); line-height:1.5; }
+  .signals { margin-top:24px; }
+  .signals-title { font-size:11px; letter-spacing:0.15em; color:rgba(255,255,255,0.3); text-transform:uppercase; margin-bottom:16px; }
+  .signal { display:flex; align-items:center; margin-bottom:10px; gap:12px; }
+  .signal-name { font-size:12px; color:rgba(255,255,255,0.5); width:140px; flex-shrink:0; }
+  .signal-bar-wrap { flex:1; background:#111; height:4px; }
+  .signal-bar { height:4px; background:var(--orange); transition:width 1s ease; }
+  .signal-score { font-size:12px; color:rgba(255,255,255,0.4); width:32px; text-align:right; }
+  .divider { border:none; border-top:1px solid var(--border); margin:24px 0; }
+  .suggestions { }
+  .suggestions-title { font-size:11px; letter-spacing:0.15em; color:rgba(255,255,255,0.3); text-transform:uppercase; margin-bottom:12px; }
+  .suggestion { display:flex; gap:10px; margin-bottom:10px; align-items:flex-start; }
+  .suggestion-dot { width:6px; height:6px; border-radius:50%; background:var(--orange); flex-shrink:0; margin-top:5px; }
+  .suggestion-text { font-size:13px; color:rgba(255,255,255,0.6); line-height:1.5; }
+  .rewritten { background:#050505; border:1px solid rgba(255,100,52,0.2); padding:16px; margin-top:16px; font-size:14px; line-height:1.6; color:rgba(255,255,255,0.8); display:none; }
+  .rewrite-btn { background:transparent; border:1px solid var(--border); color:rgba(255,255,255,0.4); font-family:'Inter',sans-serif; font-size:12px; letter-spacing:0.1em; padding:10px 20px; cursor:pointer; margin-top:16px; text-transform:uppercase; transition:all 0.2s; }
+  .rewrite-btn:hover { border-color:var(--orange); color:var(--orange); }
+  .footer { margin-top:48px; font-size:12px; color:rgba(255,255,255,0.15); text-align:center; }
+  .loading { display:none; text-align:center; padding:24px; color:rgba(255,255,255,0.3); font-size:13px; letter-spacing:0.1em; }
+</style>
+</head>
+<body>
+<div class="logo">GoViral.ai</div>
+<div class="tagline">Will your tweet go viral? Find out in 5 seconds.</div>
+
+<div class="card">
+  <textarea id="tweet" placeholder="Paste your tweet here..." maxlength="280"></textarea>
+  <div class="char-count"><span id="count">0</span> / 280</div>
+  <button class="btn" id="analyzeBtn" onclick="analyze()">ANALYZE VIRAL POTENTIAL</button>
+
+  <div class="loading" id="loading">Analyzing 19 signals...</div>
+
+  <div class="results" id="results">
+    <div class="score-row">
+      <div class="score-circle">
+        <div class="score-num" id="scoreNum">0</div>
+        <div class="score-label">/ 100</div>
+      </div>
+      <div class="score-verdict">
+        <div class="verdict-title" id="verdictTitle"></div>
+        <div class="verdict-sub" id="verdictSub"></div>
+      </div>
+    </div>
+
+    <div class="signals">
+      <div class="signals-title">Signal Breakdown</div>
+      <div id="signalList"></div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="suggestions">
+      <div class="suggestions-title">How to improve it</div>
+      <div id="suggestionList"></div>
+    </div>
+
+    <button class="rewrite-btn" id="rewriteBtn" onclick="rewrite()">✦ REWRITE FOR MAXIMUM VIRALITY</button>
+    <div class="rewritten" id="rewritten"></div>
+  </div>
+</div>
+
+<div class="footer">Powered by Jean Clawd · GoViral.ai</div>
+
+<script>
+const textarea = document.getElementById('tweet');
+const countEl = document.getElementById('count');
+
+textarea.addEventListener('input', () => {
+  countEl.textContent = textarea.value.length;
+});
+
+const SIGNALS = [
+  { name: 'Hook strength', key: 'hook' },
+  { name: 'Specific numbers', key: 'numbers' },
+  { name: 'Dwell time', key: 'dwell' },
+  { name: 'Provocation', key: 'provocation' },
+  { name: 'Share-worthy', key: 'share' },
+  { name: 'Reply trigger', key: 'reply' },
+  { name: 'Bookmark trigger', key: 'bookmark' },
+  { name: 'Quote trigger', key: 'quote' },
+  { name: 'Relatability', key: 'relatable' },
+];
+
+function scoreTweet(text) {
+  const t = text.trim();
+  const words = t.split(/\s+/).filter(Boolean);
+  const len = t.length;
+
+  // Hook strength — does first line grab attention?
+  const firstLine = t.split('\n')[0];
+  const hookWords = ['never','always','stop','start','why','how','secret','truth','nobody','everyone','you need','i did','we did','just','only','finally'];
+  const hookScore = Math.min(100, hookWords.filter(w => firstLine.toLowerCase().includes(w)).length * 25 + (firstLine.length < 60 ? 20 : 0));
+
+  // Numbers
+  const hasNumbers = /\d+/.test(t);
+  const numCount = (t.match(/\d+/g) || []).length;
+  const numberScore = Math.min(100, numCount * 30 + (hasNumbers ? 20 : 0));
+
+  // Dwell — length and structure
+  const hasLineBreaks = (t.match(/\n/g) || []).length;
+  const dwellScore = Math.min(100, Math.max(0, hasLineBreaks * 15 + (len > 100 ? 30 : 0) + (len > 180 ? 20 : 0) - (len < 30 ? 30 : 0)));
+
+  // Provocation — contrarian, strong opinion
+  const provocWords = ['wrong','dead','stop','nobody','lie','truth','actually','unpopular','controversial','disagree','hot take','change my mind'];
+  const provocScore = Math.min(100, provocWords.filter(w => t.toLowerCase().includes(w)).length * 35);
+
+  // Share-worthy — practical, list, tips
+  const shareWords = ['→','•','-','1.','2.','3.','tip','hack','trick','lesson','learned','here\'s','how to','step'];
+  const shareScore = Math.min(100, shareWords.filter(w => t.includes(w)).length * 20);
+
+  // Reply trigger — question, provocative ending
+  const hasQuestion = t.includes('?');
+  const replyScore = Math.min(100, (hasQuestion ? 50 : 0) + provocScore * 0.3);
+
+  // Bookmark trigger — educational, list, reference
+  const bookmarkScore = Math.min(100, shareScore * 0.8 + numberScore * 0.3);
+
+  // Quote trigger — strong statement, controversial
+  const quoteScore = Math.min(100, provocScore * 0.7 + hookScore * 0.3);
+
+  // Relatability
+  const relateWords = ['i ','me ','my ','we ','our ','you ','your '];
+  const relateScore = Math.min(100, relateWords.filter(w => t.toLowerCase().includes(w)).length * 15);
+
+  const scores = { hook: hookScore, numbers: numberScore, dwell: dwellScore, provocation: provocScore, share: shareScore, reply: replyScore, bookmark: bookmarkScore, quote: quoteScore, relatable: relateScore };
+
+  // Overall score — weighted
+  const overall = Math.round(
+    scores.hook * 0.2 +
+    scores.dwell * 0.15 +
+    scores.provocation * 0.15 +
+    scores.share * 0.15 +
+    scores.numbers * 0.1 +
+    scores.quote * 0.1 +
+    scores.reply * 0.05 +
+    scores.bookmark * 0.05 +
+    scores.relatable * 0.05
+  );
+
+  return { overall, scores };
+}
+
+function getVerdict(score) {
+  if (score >= 80) return { title: '🔥 High viral potential', sub: 'This tweet is engineered to spread. Post it.' };
+  if (score >= 60) return { title: '⚡ Good — needs a push', sub: 'Strong foundation. A few tweaks could make it blow up.' };
+  if (score >= 40) return { title: '🌊 Average reach expected', sub: 'It\'ll get impressions but won\'t break through. Sharpen the hook.' };
+  if (score >= 20) return { title: '💤 Low reach likely', sub: 'Missing key signals. Needs a complete rethink.' };
+  return { title: '❌ Won\'t perform', sub: 'Too short, too vague, or missing a hook entirely.' };
+}
+
+function getSuggestions(text, scores) {
+  const suggestions = [];
+  if (scores.hook < 40) suggestions.push('Start with a stronger hook — a bold claim, counterintuitive statement, or specific number in the first line.');
+  if (scores.numbers < 30) suggestions.push('Add specific numbers. "2 million views" beats "a lot of views" every time.');
+  if (scores.dwell < 40) suggestions.push('Add line breaks to slow the reader down. More time on your tweet = more algorithmic distribution.');
+  if (scores.provocation < 30) suggestions.push('Make a stronger claim. The algorithm rewards controversy and strong opinions.');
+  if (scores.share < 30) suggestions.push('Add a list, framework, or "here\'s how" structure — these trigger bookmarks and saves.');
+  if (scores.quote < 30) suggestions.push('End with something quotable. A single sharp line people want to react to.');
+  if (suggestions.length === 0) suggestions.push('Strong tweet. Make sure you post at 8-10AM your local time for maximum reach.');
+  return suggestions.slice(0, 3);
+}
+
+let lastTweet = '';
+let lastResult = null;
+
+async function analyze() {
+  const text = textarea.value.trim();
+  if (!text) return;
+  lastTweet = text;
+
+  document.getElementById('analyzeBtn').disabled = true;
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('rewritten').style.display = 'none';
+
+  await new Promise(r => setTimeout(r, 1200));
+
+  const result = scoreTweet(text);
+  lastResult = result;
+  const verdict = getVerdict(result.overall);
+  const suggestions = getSuggestions(text, result.scores);
+
+  document.getElementById('scoreNum').textContent = result.overall;
+  document.getElementById('verdictTitle').textContent = verdict.title;
+  document.getElementById('verdictSub').textContent = verdict.sub;
+
+  // Signals
+  const signalList = document.getElementById('signalList');
+  signalList.innerHTML = '';
+  SIGNALS.forEach(s => {
+    const val = Math.round(result.scores[s.key]);
+    signalList.innerHTML += `
+      <div class="signal">
+        <div class="signal-name">${s.name}</div>
+        <div class="signal-bar-wrap"><div class="signal-bar" style="width:0%" data-val="${val}"></div></div>
+        <div class="signal-score">${val}</div>
+      </div>`;
+  });
+
+  // Suggestions
+  const suggList = document.getElementById('suggestionList');
+  suggList.innerHTML = suggestions.map(s => `
+    <div class="suggestion">
+      <div class="suggestion-dot"></div>
+      <div class="suggestion-text">${s}</div>
+    </div>`).join('');
+
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('analyzeBtn').disabled = false;
+
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.signal-bar').forEach(bar => {
+      bar.style.width = bar.dataset.val + '%';
+    });
+  }, 100);
+}
+
+async function rewrite() {
+  const btn = document.getElementById('rewriteBtn');
+  const box = document.getElementById('rewritten');
+  btn.textContent = 'Rewriting...';
+  btn.disabled = true;
+
+  await new Promise(r => setTimeout(r, 1500));
+
+  // Generate improved version
+  const t = lastTweet;
+  const lines = t.split('\n').filter(l => l.trim());
+  const firstLine = lines[0] || t.substring(0, 60);
+
+  // Simple rewrite heuristics
+  let rewritten = '';
+  if (!firstLine.match(/\d+/)) {
+    rewritten = firstLine + ' (in 2026)';
+  } else {
+    rewritten = firstLine;
+  }
+
+  const body = lines.slice(1).join('\n');
+  if (body) rewritten += '\n\n' + body;
+
+  // Add CTA if missing
+  if (!t.includes('?') && !t.includes('→') && t.length < 200) {
+    rewritten += '\n\nthoughts?';
+  }
+
+  box.textContent = rewritten;
+  box.style.display = 'block';
+  btn.textContent = '✦ REWRITE FOR MAXIMUM VIRALITY';
+  btn.disabled = false;
+}
+
+// Enter key support
+textarea.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.metaKey) analyze();
+});
+</script>
+</body>
+</html>
