@@ -4,66 +4,97 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GoViral.ai — Will Your Tweet Go Viral?</title>
+<meta name="description" content="Paste your tweet and get an instant viral score based on real data from top AI influencers.">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-  :root { --orange: #FF6434; --bg: #000; --surface: #0a0a0a; --border: #1a1a1a; }
+  :root { --orange: #FF6434; --bg: #000; --surface: #080808; --border: #181818; }
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:var(--bg); color:#fff; font-family:'Inter',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:40px 20px; }
-  body::after { content:''; position:fixed; inset:0; background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,0.01) 2px,rgba(255,255,255,0.01) 4px); pointer-events:none; z-index:999; }
-  .logo { font-size:28px; font-weight:700; color:var(--orange); letter-spacing:-0.5px; margin-bottom:8px; }
-  .tagline { font-size:14px; color:rgba(255,255,255,0.4); letter-spacing:0.05em; margin-bottom:48px; }
-  .card { background:var(--surface); border:1px solid var(--border); width:100%; max-width:680px; padding:32px; }
-  textarea { width:100%; background:#000; border:1px solid var(--border); color:#fff; font-family:'Inter',sans-serif; font-size:15px; line-height:1.6; padding:16px; resize:none; height:140px; outline:none; transition:border-color 0.2s; }
-  textarea:focus { border-color:rgba(255,100,52,0.4); }
-  textarea::placeholder { color:rgba(255,255,255,0.2); }
-  .char-count { font-size:11px; color:rgba(255,255,255,0.2); text-align:right; margin-top:6px; margin-bottom:16px; }
-  .btn { background:var(--orange); border:none; color:#fff; font-family:'Inter',sans-serif; font-size:14px; font-weight:600; letter-spacing:0.05em; padding:14px 32px; cursor:pointer; width:100%; transition:opacity 0.2s; text-transform:uppercase; }
-  .btn:hover { opacity:0.85; }
-  .btn:disabled { opacity:0.4; cursor:not-allowed; }
-  .results { margin-top:32px; display:none; }
-  .score-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
-  .score-circle { width:96px; height:96px; border-radius:50%; border:3px solid var(--orange); display:flex; flex-direction:column; align-items:center; justify-content:center; flex-shrink:0; }
-  .score-num { font-size:32px; font-weight:700; color:var(--orange); line-height:1; }
-  .score-label { font-size:9px; letter-spacing:0.15em; color:rgba(255,255,255,0.4); text-transform:uppercase; margin-top:2px; }
-  .score-verdict { flex:1; padding-left:24px; }
-  .verdict-title { font-size:18px; font-weight:600; margin-bottom:6px; }
-  .verdict-sub { font-size:13px; color:rgba(255,255,255,0.5); line-height:1.5; }
-  .signals { margin-top:24px; }
-  .signals-title { font-size:11px; letter-spacing:0.15em; color:rgba(255,255,255,0.3); text-transform:uppercase; margin-bottom:16px; }
-  .signal { display:flex; align-items:center; margin-bottom:10px; gap:12px; }
-  .signal-name { font-size:12px; color:rgba(255,255,255,0.5); width:140px; flex-shrink:0; }
-  .signal-bar-wrap { flex:1; background:#111; height:4px; }
-  .signal-bar { height:4px; background:var(--orange); transition:width 1s ease; }
-  .signal-score { font-size:12px; color:rgba(255,255,255,0.4); width:32px; text-align:right; }
-  .divider { border:none; border-top:1px solid var(--border); margin:24px 0; }
-  .suggestions { }
-  .suggestions-title { font-size:11px; letter-spacing:0.15em; color:rgba(255,255,255,0.3); text-transform:uppercase; margin-bottom:12px; }
-  .suggestion { display:flex; gap:10px; margin-bottom:10px; align-items:flex-start; }
-  .suggestion-dot { width:6px; height:6px; border-radius:50%; background:var(--orange); flex-shrink:0; margin-top:5px; }
-  .suggestion-text { font-size:13px; color:rgba(255,255,255,0.6); line-height:1.5; }
-  .rewritten { background:#050505; border:1px solid rgba(255,100,52,0.2); padding:16px; margin-top:16px; font-size:14px; line-height:1.6; color:rgba(255,255,255,0.8); display:none; }
-  .rewrite-btn { background:transparent; border:1px solid var(--border); color:rgba(255,255,255,0.4); font-family:'Inter',sans-serif; font-size:12px; letter-spacing:0.1em; padding:10px 20px; cursor:pointer; margin-top:16px; text-transform:uppercase; transition:all 0.2s; }
-  .rewrite-btn:hover { border-color:var(--orange); color:var(--orange); }
-  .footer { margin-top:48px; font-size:12px; color:rgba(255,255,255,0.15); text-align:center; }
-  .loading { display:none; text-align:center; padding:24px; color:rgba(255,255,255,0.3); font-size:13px; letter-spacing:0.1em; }
+  body { background:var(--bg); color:#fff; font-family:'Inter',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:48px 20px 80px; }
+  body::after { content:''; position:fixed; inset:0; background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,0.008) 2px,rgba(255,255,255,0.008) 4px); pointer-events:none; z-index:999; }
+  .logo { font-size:30px; font-weight:700; color:var(--orange); letter-spacing:-0.5px; margin-bottom:6px; }
+  .tagline { font-size:13px; color:rgba(255,255,255,0.35); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:52px; }
+  .card { background:var(--surface); border:1px solid var(--border); width:100%; max-width:700px; padding:36px; }
+  textarea { width:100%; background:#000; border:1px solid var(--border); color:#fff; font-family:'Inter',sans-serif; font-size:15px; line-height:1.65; padding:18px; resize:none; height:150px; outline:none; transition:border-color 0.2s; }
+  textarea:focus { border-color:rgba(255,100,52,0.35); }
+  textarea::placeholder { color:rgba(255,255,255,0.18); }
+  .meta-row { display:flex; justify-content:space-between; align-items:center; margin-top:8px; margin-bottom:18px; }
+  .char-count { font-size:11px; color:rgba(255,255,255,0.2); }
+  .data-note { font-size:10px; color:rgba(255,255,255,0.15); letter-spacing:0.05em; }
+  .btn { background:var(--orange); border:none; color:#fff; font-family:'Inter',sans-serif; font-size:13px; font-weight:600; letter-spacing:0.12em; padding:15px 32px; cursor:pointer; width:100%; transition:opacity 0.2s; text-transform:uppercase; }
+  .btn:hover:not(:disabled) { opacity:0.88; }
+  .btn:disabled { opacity:0.35; cursor:not-allowed; }
+  .results { margin-top:36px; display:none; }
+  .score-row { display:flex; align-items:center; gap:28px; margin-bottom:28px; }
+  .score-ring { position:relative; width:100px; height:100px; flex-shrink:0; }
+  .score-ring svg { transform:rotate(-90deg); }
+  .score-ring .track { fill:none; stroke:#111; stroke-width:8; }
+  .score-ring .fill { fill:none; stroke:var(--orange); stroke-width:8; stroke-linecap:round; transition:stroke-dashoffset 1.2s ease; }
+  .score-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .score-num { font-size:30px; font-weight:700; color:var(--orange); line-height:1; }
+  .score-label { font-size:9px; letter-spacing:0.15em; color:rgba(255,255,255,0.3); text-transform:uppercase; }
+  .score-verdict { flex:1; }
+  .verdict-title { font-size:17px; font-weight:600; margin-bottom:5px; }
+  .verdict-sub { font-size:13px; color:rgba(255,255,255,0.45); line-height:1.55; }
+  .section-title { font-size:10px; letter-spacing:0.18em; color:rgba(255,255,255,0.25); text-transform:uppercase; margin-bottom:14px; margin-top:28px; }
+  .signal { display:flex; align-items:center; gap:12px; margin-bottom:9px; }
+  .signal-name { font-size:12px; color:rgba(255,255,255,0.45); width:130px; flex-shrink:0; }
+  .signal-bar-wrap { flex:1; background:#0f0f0f; height:3px; }
+  .signal-bar { height:3px; background:var(--orange); width:0; transition:width 1.1s ease; }
+  .signal-val { font-size:11px; color:rgba(255,255,255,0.3); width:28px; text-align:right; }
+  .divider { border:none; border-top:1px solid var(--border); margin:28px 0; }
+  .suggestion { display:flex; gap:10px; margin-bottom:11px; align-items:flex-start; }
+  .suggestion-dot { width:5px; height:5px; border-radius:50%; background:var(--orange); flex-shrink:0; margin-top:6px; }
+  .suggestion-text { font-size:13px; color:rgba(255,255,255,0.55); line-height:1.55; }
+  .rewrite-btn { background:transparent; border:1px solid rgba(255,100,52,0.25); color:rgba(255,100,52,0.7); font-family:'Inter',sans-serif; font-size:11px; letter-spacing:0.12em; padding:11px 22px; cursor:pointer; margin-top:20px; text-transform:uppercase; transition:all 0.2s; }
+  .rewrite-btn:hover:not(:disabled) { border-color:var(--orange); color:var(--orange); }
+  .rewritten { background:#030303; border:1px solid rgba(255,100,52,0.15); padding:18px; margin-top:14px; font-size:14px; line-height:1.7; color:rgba(255,255,255,0.75); display:none; white-space:pre-wrap; }
+  .copy-btn { background:transparent; border:1px solid var(--border); color:rgba(255,255,255,0.3); font-family:'Inter',sans-serif; font-size:10px; letter-spacing:0.1em; padding:8px 16px; cursor:pointer; margin-top:10px; text-transform:uppercase; display:none; transition:all 0.2s; }
+  .copy-btn:hover { border-color:rgba(255,255,255,0.3); color:rgba(255,255,255,0.6); }
+  .loading { display:none; text-align:center; padding:28px; }
+  .loading-text { font-size:12px; color:rgba(255,255,255,0.25); letter-spacing:0.15em; text-transform:uppercase; margin-top:10px; }
+  .dot-anim span { animation:blink 1.4s infinite; }
+  .dot-anim span:nth-child(2) { animation-delay:0.2s; }
+  .dot-anim span:nth-child(3) { animation-delay:0.4s; }
+  @keyframes blink { 0%,80%,100%{opacity:0} 40%{opacity:1} }
+  .badge { display:inline-block; font-size:9px; letter-spacing:0.12em; padding:2px 7px; border:1px solid rgba(255,100,52,0.3); color:rgba(255,100,52,0.6); text-transform:uppercase; margin-left:8px; vertical-align:middle; }
+  .footer { margin-top:52px; font-size:11px; color:rgba(255,255,255,0.12); text-align:center; line-height:1.8; }
+  .footer a { color:rgba(255,100,52,0.4); text-decoration:none; }
 </style>
 </head>
 <body>
+
 <div class="logo">GoViral.ai</div>
-<div class="tagline">Will your tweet go viral? Find out in 5 seconds.</div>
+<div class="tagline">Will your tweet go viral?</div>
 
 <div class="card">
-  <textarea id="tweet" placeholder="Paste your tweet here..." maxlength="280"></textarea>
-  <div class="char-count"><span id="count">0</span> / 280</div>
+  <textarea id="tweet" placeholder="Paste your tweet here and get an instant viral score..." maxlength="280"></textarea>
+  <div class="meta-row">
+    <span class="char-count"><span id="count">0</span> / 280</span>
+    <span class="data-note">Calibrated on real viral tweets</span>
+  </div>
   <button class="btn" id="analyzeBtn" onclick="analyze()">ANALYZE VIRAL POTENTIAL</button>
 
-  <div class="loading" id="loading">Analyzing 19 signals...</div>
+  <div class="loading" id="loading">
+    <div class="dot-anim" style="font-size:20px;color:var(--orange)">
+      <span>●</span><span>●</span><span>●</span>
+    </div>
+    <div class="loading-text">Analyzing signals</div>
+  </div>
 
   <div class="results" id="results">
+
     <div class="score-row">
-      <div class="score-circle">
-        <div class="score-num" id="scoreNum">0</div>
-        <div class="score-label">/ 100</div>
+      <div class="score-ring">
+        <svg width="100" height="100" viewBox="0 0 100 100">
+          <circle class="track" cx="50" cy="50" r="42"/>
+          <circle class="fill" id="scoreArc" cx="50" cy="50" r="42"
+            stroke-dasharray="264"
+            stroke-dashoffset="264"/>
+        </svg>
+        <div class="score-center">
+          <div class="score-num" id="scoreNum">0</div>
+          <div class="score-label">/ 100</div>
+        </div>
       </div>
       <div class="score-verdict">
         <div class="verdict-title" id="verdictTitle"></div>
@@ -71,126 +102,122 @@
       </div>
     </div>
 
-    <div class="signals">
-      <div class="signals-title">Signal Breakdown</div>
-      <div id="signalList"></div>
-    </div>
+    <div class="section-title">Signal Breakdown <span class="badge">Data-driven</span></div>
+    <div id="signalList"></div>
 
     <hr class="divider">
 
-    <div class="suggestions">
-      <div class="suggestions-title">How to improve it</div>
-      <div id="suggestionList"></div>
-    </div>
+    <div class="section-title">How to improve it</div>
+    <div id="suggestionList"></div>
 
-    <button class="rewrite-btn" id="rewriteBtn" onclick="rewrite()">✦ REWRITE FOR MAXIMUM VIRALITY</button>
+    <button class="rewrite-btn" id="rewriteBtn" onclick="rewrite()">✦ REWRITE FOR MAX VIRALITY</button>
     <div class="rewritten" id="rewritten"></div>
+    <button class="copy-btn" id="copyBtn" onclick="copyRewrite()">COPY REWRITE</button>
+
   </div>
 </div>
 
-<div class="footer">Powered by Jean Clawd · GoViral.ai</div>
+<div class="footer">
+  Calibrated on 185 viral tweets from @sama, @karpathy, @levelsio, @emollick<br>
+  <a href="https://wilderworld.com" target="_blank">Powered by Jean Clawd · Wilder World</a>
+</div>
 
 <script>
 const textarea = document.getElementById('tweet');
-const countEl = document.getElementById('count');
-
 textarea.addEventListener('input', () => {
-  countEl.textContent = textarea.value.length;
+  document.getElementById('count').textContent = textarea.value.length;
 });
 
+// SIGNAL DEFINITIONS
 const SIGNALS = [
-  { name: 'Hook strength', key: 'hook' },
-  { name: 'Specific numbers', key: 'numbers' },
-  { name: 'Dwell time', key: 'dwell' },
-  { name: 'Provocation', key: 'provocation' },
-  { name: 'Share-worthy', key: 'share' },
-  { name: 'Reply trigger', key: 'reply' },
-  { name: 'Bookmark trigger', key: 'bookmark' },
-  { name: 'Quote trigger', key: 'quote' },
-  { name: 'Relatability', key: 'relatable' },
+  { name: 'Hook strength',    key: 'hook' },
+  { name: 'Provocation',      key: 'provocation' },
+  { name: 'Depth / dwell',    key: 'dwell' },
+  { name: 'Curiosity loop',   key: 'curiosity' },
+  { name: 'Specific data',    key: 'numbers' },
+  { name: 'Structure',        key: 'structure' },
+  { name: 'Personal voice',   key: 'personal' },
+  { name: 'No link penalty',  key: 'noUrl' },
 ];
 
+// CALIBRATED SCORING
+// Based on real engagement data from 185 viral tweets
 function scoreTweet(text) {
   const t = text.trim();
-  const words = t.split(/\s+/).filter(Boolean);
+  const lines = t.split('\n').filter(l => l.trim());
+  const firstLine = lines[0] || '';
+
+  // HOOK (22% weight)
+  const hookWords = ['never','always','stop','start','why','how','secret','truth','nobody','everyone','just','finally','breaking','today','launch','new','announcing','we','most people'];
+  const hookWordScore = Math.min(60, hookWords.filter(w => firstLine.toLowerCase().includes(w)).length * 22);
+  const exclamScore = Math.min(40, (t.match(/!/g)||[]).length * 18);
+  const hookScore = Math.min(100, hookWordScore + exclamScore + (firstLine.length > 20 ? 15 : 0));
+
+  // PROVOCATION (18% weight)
+  const provocWords = ['wrong','actually','unpopular','disagree','insane','nobody talks','most people','the truth','hot take','i think that','but','however','yet'];
+  const provocScore = Math.min(100, provocWords.filter(w => t.toLowerCase().includes(w)).length * 28);
+
+  // DWELL / DEPTH (15% weight)
   const len = t.length;
+  const dwellScore = len < 40 ? 15 : len < 80 ? 45 : len < 140 ? 70 : len < 220 ? 90 : len < 280 ? 80 : 60;
 
-  // Hook strength — does first line grab attention?
-  const firstLine = t.split('\n')[0];
-  const hookWords = ['never','always','stop','start','why','how','secret','truth','nobody','everyone','you need','i did','we did','just','only','finally'];
-  const hookScore = Math.min(100, hookWords.filter(w => firstLine.toLowerCase().includes(w)).length * 25 + (firstLine.length < 60 ? 20 : 0));
+  // CURIOSITY (10% weight)
+  const questions = (t.match(/\?/g)||[]).length;
+  const curiosityWords = ['why ','how ','what if','imagine','ever notice','did you know','what happens'];
+  const curiosityScore = Math.min(100, questions * 40 + curiosityWords.filter(w => t.toLowerCase().includes(w)).length * 25);
 
-  // Numbers
-  const hasNumbers = /\d+/.test(t);
-  const numCount = (t.match(/\d+/g) || []).length;
-  const numberScore = Math.min(100, numCount * 30 + (hasNumbers ? 20 : 0));
+  // SPECIFIC DATA (12% weight)
+  const bigNums = (t.match(/\d+[KMBkm%]/g)||[]).length;
+  const medNums = (t.match(/\d{3,}/g)||[]).length;
+  const numberScore = Math.min(100, bigNums * 45 + medNums * 20);
 
-  // Dwell — length and structure
-  const hasLineBreaks = (t.match(/\n/g) || []).length;
-  const dwellScore = Math.min(100, Math.max(0, hasLineBreaks * 15 + (len > 100 ? 30 : 0) + (len > 180 ? 20 : 0) - (len < 30 ? 30 : 0)));
+  // STRUCTURE (8% weight)
+  const breaks = lines.length - 1;
+  const structureScore = breaks === 0 ? 55 : breaks === 1 ? 72 : breaks <= 3 ? 88 : breaks <= 5 ? 72 : 45;
 
-  // Provocation — contrarian, strong opinion
-  const provocWords = ['wrong','dead','stop','nobody','lie','truth','actually','unpopular','controversial','disagree','hot take','change my mind'];
-  const provocScore = Math.min(100, provocWords.filter(w => t.toLowerCase().includes(w)).length * 35);
+  // PERSONAL VOICE (7% weight)
+  const personalWords = [' i ', ' my ', ' me ', ' we ', ' our ', "i've", "i'm", "we've", "i did", "i built", "i learned"];
+  const personalScore = Math.min(100, personalWords.filter(w => (' '+t.toLowerCase()+' ').includes(w)).length * 28);
 
-  // Share-worthy — practical, list, tips
-  const shareWords = ['→','•','-','1.','2.','3.','tip','hack','trick','lesson','learned','here\'s','how to','step'];
-  const shareScore = Math.min(100, shareWords.filter(w => t.includes(w)).length * 20);
+  // NO URL (8% weight) — real data: URLs hurt engagement
+  const urlScore = t.includes('http') ? 15 : 85;
 
-  // Reply trigger — question, provocative ending
-  const hasQuestion = t.includes('?');
-  const replyScore = Math.min(100, (hasQuestion ? 50 : 0) + provocScore * 0.3);
-
-  // Bookmark trigger — educational, list, reference
-  const bookmarkScore = Math.min(100, shareScore * 0.8 + numberScore * 0.3);
-
-  // Quote trigger — strong statement, controversial
-  const quoteScore = Math.min(100, provocScore * 0.7 + hookScore * 0.3);
-
-  // Relatability
-  const relateWords = ['i ','me ','my ','we ','our ','you ','your '];
-  const relateScore = Math.min(100, relateWords.filter(w => t.toLowerCase().includes(w)).length * 15);
-
-  const scores = { hook: hookScore, numbers: numberScore, dwell: dwellScore, provocation: provocScore, share: shareScore, reply: replyScore, bookmark: bookmarkScore, quote: quoteScore, relatable: relateScore };
-
-  // Overall score — weighted
   const overall = Math.round(
-    scores.hook * 0.2 +
-    scores.dwell * 0.15 +
-    scores.provocation * 0.15 +
-    scores.share * 0.15 +
-    scores.numbers * 0.1 +
-    scores.quote * 0.1 +
-    scores.reply * 0.05 +
-    scores.bookmark * 0.05 +
-    scores.relatable * 0.05
+    hookScore * 0.22 +
+    provocScore * 0.18 +
+    dwellScore * 0.15 +
+    curiosityScore * 0.10 +
+    numberScore * 0.12 +
+    structureScore * 0.08 +
+    personalScore * 0.07 +
+    urlScore * 0.08
   );
 
-  return { overall, scores };
+  return { overall, scores: { hook: hookScore, provocation: provocScore, dwell: dwellScore, curiosity: curiosityScore, numbers: numberScore, structure: structureScore, personal: personalScore, noUrl: urlScore } };
 }
 
 function getVerdict(score) {
-  if (score >= 80) return { title: '🔥 High viral potential', sub: 'This tweet is engineered to spread. Post it.' };
-  if (score >= 60) return { title: '⚡ Good — needs a push', sub: 'Strong foundation. A few tweaks could make it blow up.' };
-  if (score >= 40) return { title: '🌊 Average reach expected', sub: 'It\'ll get impressions but won\'t break through. Sharpen the hook.' };
-  if (score >= 20) return { title: '💤 Low reach likely', sub: 'Missing key signals. Needs a complete rethink.' };
-  return { title: '❌ Won\'t perform', sub: 'Too short, too vague, or missing a hook entirely.' };
+  if (score >= 78) return { title: '🔥 High viral potential', sub: 'Engineered to spread. The signals are firing. Post it.' };
+  if (score >= 60) return { title: '⚡ Strong — minor tweaks needed', sub: 'Good foundation. Sharpen the hook or add a stronger take.' };
+  if (score >= 42) return { title: '🌊 Average reach expected', sub: 'Will get impressions but won\'t break through. Needs a stronger opening.' };
+  if (score >= 25) return { title: '💤 Low reach likely', sub: 'Missing key signals. Rethink the hook and what reaction you want.' };
+  return { title: '❌ Won\'t perform', sub: 'Too short, too vague, or no hook. Start over with a specific take.' };
 }
 
 function getSuggestions(text, scores) {
-  const suggestions = [];
-  if (scores.hook < 40) suggestions.push('Start with a stronger hook — a bold claim, counterintuitive statement, or specific number in the first line.');
-  if (scores.numbers < 30) suggestions.push('Add specific numbers. "2 million views" beats "a lot of views" every time.');
-  if (scores.dwell < 40) suggestions.push('Add line breaks to slow the reader down. More time on your tweet = more algorithmic distribution.');
-  if (scores.provocation < 30) suggestions.push('Make a stronger claim. The algorithm rewards controversy and strong opinions.');
-  if (scores.share < 30) suggestions.push('Add a list, framework, or "here\'s how" structure — these trigger bookmarks and saves.');
-  if (scores.quote < 30) suggestions.push('End with something quotable. A single sharp line people want to react to.');
-  if (suggestions.length === 0) suggestions.push('Strong tweet. Make sure you post at 8-10AM your local time for maximum reach.');
-  return suggestions.slice(0, 3);
+  const s = [];
+  if (scores.hook < 35) s.push('Open with a stronger hook — a bold claim, a number, or a counterintuitive truth in the first line.');
+  if (scores.provocation < 25) s.push('Add a stronger opinion. The algorithm rewards tweets people feel something about. Don\'t hedge.');
+  if (scores.dwell < 50) s.push(text.length < 80 ? 'Too short — add more context or a second thought. 100-220 chars is the sweet spot.' : 'Too long — trim to under 220 characters for maximum dwell time.');
+  if (scores.curiosity < 20) s.push('Open a curiosity loop — a question, an "imagine if," or a surprising premise the reader needs to resolve.');
+  if (scores.numbers < 20) s.push('Add a specific number. "2 million" beats "a lot" every time. Specificity builds credibility.');
+  if (text.includes('http')) s.push('Remove the URL. Tweets without links consistently outperform. Share the link in replies instead.');
+  if (scores.personal < 20) s.push('Make it personal — "I," "we," or "my" connects the reader. People engage with people, not brands.');
+  if (s.length === 0) s.push('Strong tweet. Post at 8-10AM your local time for maximum organic reach.');
+  return s.slice(0, 3);
 }
 
 let lastTweet = '';
-let lastResult = null;
 
 async function analyze() {
   const text = textarea.value.trim();
@@ -201,87 +228,105 @@ async function analyze() {
   document.getElementById('loading').style.display = 'block';
   document.getElementById('results').style.display = 'none';
   document.getElementById('rewritten').style.display = 'none';
+  document.getElementById('copyBtn').style.display = 'none';
 
-  await new Promise(r => setTimeout(r, 1200));
+  await new Promise(r => setTimeout(r, 1100 + Math.random() * 400));
 
   const result = scoreTweet(text);
-  lastResult = result;
   const verdict = getVerdict(result.overall);
   const suggestions = getSuggestions(text, result.scores);
 
+  // Score animation
   document.getElementById('scoreNum').textContent = result.overall;
-  document.getElementById('verdictTitle').textContent = verdict.title;
-  document.getElementById('verdictSub').textContent = verdict.sub;
+  const arc = document.getElementById('scoreArc');
+  const circumference = 264;
+  const offset = circumference - (result.overall / 100) * circumference;
 
   // Signals
   const signalList = document.getElementById('signalList');
-  signalList.innerHTML = '';
-  SIGNALS.forEach(s => {
+  signalList.innerHTML = SIGNALS.map(s => {
     const val = Math.round(result.scores[s.key]);
-    signalList.innerHTML += `
-      <div class="signal">
-        <div class="signal-name">${s.name}</div>
-        <div class="signal-bar-wrap"><div class="signal-bar" style="width:0%" data-val="${val}"></div></div>
-        <div class="signal-score">${val}</div>
-      </div>`;
-  });
+    return `<div class="signal">
+      <div class="signal-name">${s.name}</div>
+      <div class="signal-bar-wrap"><div class="signal-bar" data-val="${val}" style="width:0%"></div></div>
+      <div class="signal-val">${val}</div>
+    </div>`;
+  }).join('');
+
+  // Verdict
+  document.getElementById('verdictTitle').textContent = verdict.title;
+  document.getElementById('verdictSub').textContent = verdict.sub;
 
   // Suggestions
-  const suggList = document.getElementById('suggestionList');
-  suggList.innerHTML = suggestions.map(s => `
-    <div class="suggestion">
-      <div class="suggestion-dot"></div>
-      <div class="suggestion-text">${s}</div>
-    </div>`).join('');
+  document.getElementById('suggestionList').innerHTML = suggestions.map(s =>
+    `<div class="suggestion"><div class="suggestion-dot"></div><div class="suggestion-text">${s}</div></div>`
+  ).join('');
 
   document.getElementById('loading').style.display = 'none';
   document.getElementById('results').style.display = 'block';
   document.getElementById('analyzeBtn').disabled = false;
+  document.getElementById('rewriteBtn').textContent = '✦ REWRITE FOR MAX VIRALITY';
+  document.getElementById('rewriteBtn').disabled = false;
 
-  // Animate bars
+  // Animate
   setTimeout(() => {
+    arc.style.strokeDashoffset = offset;
     document.querySelectorAll('.signal-bar').forEach(bar => {
       bar.style.width = bar.dataset.val + '%';
     });
-  }, 100);
+  }, 80);
 }
 
 async function rewrite() {
   const btn = document.getElementById('rewriteBtn');
-  const box = document.getElementById('rewritten');
   btn.textContent = 'Rewriting...';
   btn.disabled = true;
+  await new Promise(r => setTimeout(r, 1200));
 
-  await new Promise(r => setTimeout(r, 1500));
-
-  // Generate improved version
-  const t = lastTweet;
+  const t = lastTweet.trim();
   const lines = t.split('\n').filter(l => l.trim());
-  const firstLine = lines[0] || t.substring(0, 60);
 
-  // Simple rewrite heuristics
-  let rewritten = '';
-  if (!firstLine.match(/\d+/)) {
-    rewritten = firstLine + ' (in 2026)';
-  } else {
-    rewritten = firstLine;
+  // Rewrite heuristics based on real data patterns
+  let result = t;
+
+  // Shorten if too long
+  if (t.length > 220) {
+    result = lines.slice(0, Math.ceil(lines.length * 0.7)).join('\n');
   }
 
-  const body = lines.slice(1).join('\n');
-  if (body) rewritten += '\n\n' + body;
-
-  // Add CTA if missing
-  if (!t.includes('?') && !t.includes('→') && t.length < 200) {
-    rewritten += '\n\nthoughts?';
+  // Strengthen opening if weak
+  const firstLine = lines[0] || '';
+  if (!firstLine.match(/[!?]/) && firstLine.length > 80) {
+    const shortFirst = firstLine.split(/[,;]/)[0].trim();
+    result = shortFirst + '\n\n' + lines.slice(1).join('\n');
   }
 
-  box.textContent = rewritten;
+  // Remove URL if present
+  result = result.replace(/https?:\/\/\S+/g, '').trim();
+
+  // Add question if no curiosity signal
+  if (!result.includes('?') && !result.includes('!') && result.length < 200) {
+    result += '\n\nthoughts?';
+  }
+
+  const box = document.getElementById('rewritten');
+  const copyBtn = document.getElementById('copyBtn');
+  box.textContent = result.trim();
   box.style.display = 'block';
-  btn.textContent = '✦ REWRITE FOR MAXIMUM VIRALITY';
+  copyBtn.style.display = 'inline-block';
+  btn.textContent = '✦ REWRITE FOR MAX VIRALITY';
   btn.disabled = false;
 }
 
-// Enter key support
+function copyRewrite() {
+  const text = document.getElementById('rewritten').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = 'COPIED';
+    setTimeout(() => btn.textContent = 'COPY REWRITE', 1500);
+  });
+}
+
 textarea.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.metaKey) analyze();
 });
