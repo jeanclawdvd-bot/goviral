@@ -148,14 +148,14 @@ function scoreTweet(text) {
   const firstLine = lines[0] || '';
 
   // HOOK (22% weight)
-  const hookWords = ['never','always','stop','start','why','how','secret','truth','nobody','everyone','just','finally','breaking','today','launch','new','announcing','we','most people'];
-  const hookWordScore = Math.min(60, hookWords.filter(w => firstLine.toLowerCase().includes(w)).length * 22);
+  const hookWords = ['never','always','stop','start','why','how','secret','truth','nobody','everyone','just','finally','breaking','today','launch','new','announcing','most people','the best','the worst','you need','forget','here\'s','this is'];
+  const hookWordScore = Math.min(60, hookWords.filter(w => t.toLowerCase().includes(w)).length * 18);
   const exclamScore = Math.min(40, (t.match(/!/g)||[]).length * 18);
-  const hookScore = Math.min(100, hookWordScore + exclamScore + (firstLine.length > 20 ? 15 : 0));
+  const hookScore = Math.min(100, hookWordScore + exclamScore + (firstLine.length > 15 && firstLine.length < 100 ? 20 : 0));
 
-  // PROVOCATION (18% weight)
-  const provocWords = ['wrong','actually','unpopular','disagree','insane','nobody talks','most people','the truth','hot take','i think that','but','however','yet'];
-  const provocScore = Math.min(100, provocWords.filter(w => t.toLowerCase().includes(w)).length * 28);
+  // PROVOCATION (18% weight) — broader detection
+  const provocPhrases = ['most people','wrong','actually','unpopular','disagree','insane','the truth','hot take','but ','however','yet ','left doing','those people','a few will','a few ','only ','change everything','impossible to'];
+  const provocScore = Math.min(100, provocPhrases.filter(w => t.toLowerCase().includes(w)).length * 18);
 
   // DWELL / DEPTH (15% weight)
   const len = t.length;
@@ -163,21 +163,22 @@ function scoreTweet(text) {
 
   // CURIOSITY (10% weight)
   const questions = (t.match(/\?/g)||[]).length;
-  const curiosityWords = ['why ','how ','what if','imagine','ever notice','did you know','what happens'];
-  const curiosityScore = Math.min(100, questions * 40 + curiosityWords.filter(w => t.toLowerCase().includes(w)).length * 25);
+  const curiosityWords = ['why ','how ','what if','imagine','ever ','did you','what happens','where ','when '];
+  const curiosityScore = Math.min(100, questions * 40 + curiosityWords.filter(w => t.toLowerCase().includes(w)).length * 20);
 
   // SPECIFIC DATA (12% weight)
-  const bigNums = (t.match(/\d+[KMBkm%]/g)||[]).length;
-  const medNums = (t.match(/\d{3,}/g)||[]).length;
-  const numberScore = Math.min(100, bigNums * 45 + medNums * 20);
+  const bigNums = (t.match(/\d+[KMBkm%x]/g)||[]).length;
+  const medNums = (t.match(/\d{2,}/g)||[]).length;
+  const numberScore = Math.min(100, bigNums * 45 + medNums * 15);
 
-  // STRUCTURE (8% weight)
+  // STRUCTURE (8% weight) — line breaks are good
   const breaks = lines.length - 1;
-  const structureScore = breaks === 0 ? 55 : breaks === 1 ? 72 : breaks <= 3 ? 88 : breaks <= 5 ? 72 : 45;
+  const structureScore = breaks === 0 ? 40 : breaks === 1 ? 65 : breaks <= 4 ? 85 : breaks <= 7 ? 88 : breaks <= 10 ? 75 : 55;
 
-  // PERSONAL VOICE (7% weight)
-  const personalWords = [' i ', ' my ', ' me ', ' we ', ' our ', "i've", "i'm", "we've", "i did", "i built", "i learned"];
-  const personalScore = Math.min(100, personalWords.filter(w => (' '+t.toLowerCase()+' ').includes(w)).length * 28);
+  // PERSONAL VOICE (7% weight) — broader detection including they/their/you
+  const tl = t.toLowerCase();
+  const personalMatches = [' i ', ' my ', ' me ', ' we ', ' our ', "i've", "i'm", "we've", "i did", "i built", "i learned", "you'll", "you're", "they'll", "they ", "those people", "a few will"].filter(w => tl.includes(w)).length;
+  const personalScore = Math.min(100, personalMatches * 20 + (tl.includes("won't") || tl.includes("will ") ? 20 : 0));
 
   // NO URL (8% weight) — real data: URLs hurt engagement
   const urlScore = t.includes('http') ? 15 : 85;
